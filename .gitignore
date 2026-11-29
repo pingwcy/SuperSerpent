@@ -1,4 +1,5 @@
-build/*
+build*/
+!build.sh
 # Qt-es
 object_script.*.Release
 object_script.*.Debug
