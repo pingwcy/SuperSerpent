@@ -226,7 +226,7 @@ static int myfs_read(const char* path, char* buf, size_t size, off_t offset, str
         if (bytes <= 0) break;
 
         ctr_decrypt_sloth((uint8_t*)buffer, (size_t)bytes, kinfo.key, current_offset,
-                          (uint8_t*)buffer, kinfo.ks, kinfo.nonce);
+                          kinfo.ks, kinfo.nonce);
         memcpy(buf + total_read, buffer, (size_t)bytes);
         total_read += (size_t)bytes;
     }
