@@ -94,10 +94,10 @@ cleanup:
 
 #ifdef USING_LIBFUSE_V3
 static int vcfs_getattr(const char* path, struct stat* stbuf, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int vcfs_getattr(const char* path, struct stat* stbuf) {
 #endif
-    (void)fi;
     memset(stbuf, 0, sizeof(struct stat));
 
     if (strcmp(path, "/") == 0) {
@@ -208,10 +208,10 @@ static int vcfs_write(const char* path, const char* buf, size_t size, off_t offs
 
 #ifdef USING_LIBFUSE_V3
 static int vcfs_truncate(const char* path, off_t size, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int vcfs_truncate(const char* path, off_t size) {
 #endif
-    (void)fi;
     if (strcmp(path, FILE_NAME_TMP) != 0)
         return -ENOENT;
     return (truncate(backing_file, size + HEADER_SIZE_VCFUSE) == -1) ? -errno : 0;
@@ -226,13 +226,13 @@ static int vcfs_release(const char* path, struct fuse_file_info* fi) {
 #ifdef USING_LIBFUSE_V3
 static int vcfs_readdir(const char* path, void* buf, fuse_fill_dir_t filler, off_t offset,
                         struct fuse_file_info* fi, enum fuse_readdir_flags flags) {
+    (void)flags;
 #else
 static int vcfs_readdir(const char* path, void* buf, fuse_fill_dir_t filler, off_t offset,
                         struct fuse_file_info* fi) {
 #endif
     (void)offset;
     (void)fi;
-    (void)flags;
 
     if (strcmp(path, "/") != 0)
         return -ENOENT;

@@ -146,10 +146,10 @@ static void get_full_path(char* fullpath, size_t size, const char* path) {
 
 #ifdef USING_LIBFUSE_V3
 static int myfs_getattr(const char* path, struct stat* stbuf, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int myfs_getattr(const char* path, struct stat* stbuf) {
 #endif
-    (void)fi;
     if (path == NULL || stbuf == NULL) return -EFAULT;
     memset(stbuf, 0, sizeof(struct stat));
 
@@ -311,10 +311,10 @@ static int myfs_create(const char* path, mode_t mode, struct fuse_file_info* fi)
 
 #ifdef USING_LIBFUSE_V3
 static int myfs_truncate(const char* path, off_t size, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int myfs_truncate(const char* path, off_t size) {
 #endif
-    (void)fi;
     if (size < 0) return -EINVAL;
 
     char full_path[PATH_MAX];
@@ -333,13 +333,13 @@ static int myfs_truncate(const char* path, off_t size) {
 #ifdef USING_LIBFUSE_V3
 static int myfs_readdir(const char* path, void* buf, fuse_fill_dir_t filler, off_t offset,
                         struct fuse_file_info* fi, enum fuse_readdir_flags flags) {
+    (void)flags;
 #else
 static int myfs_readdir(const char* path, void* buf, fuse_fill_dir_t filler, off_t offset,
                         struct fuse_file_info* fi) {
 #endif
     (void)offset;
     (void)fi;
-    (void)flags;
 
     char full_path[PATH_MAX];
     get_full_path(full_path, sizeof(full_path), path);
@@ -376,10 +376,10 @@ static int myfs_unlink(const char* path) {
 
 #ifdef USING_LIBFUSE_V3
 static int myfs_rename(const char* from, const char* to, unsigned int flags) {
+    (void)flags;
 #else
 static int myfs_rename(const char* from, const char* to) {
 #endif
-    (void)flags;
     char full_from[PATH_MAX], full_to[PATH_MAX];
     get_full_path(full_from, sizeof(full_from), from);
     get_full_path(full_to, sizeof(full_to), to);
@@ -410,10 +410,10 @@ static int myfs_fsync(const char* path, int isdatasync, struct fuse_file_info* f
 
 #ifdef USING_LIBFUSE_V3
 static int myfs_chmod(const char* path, mode_t mode, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int myfs_chmod(const char* path, mode_t mode) {
 #endif
-    (void)fi;
     char fullpath[PATH_MAX];
     get_full_path(fullpath, sizeof(fullpath), path);
     return (chmod(fullpath, mode) == 0) ? 0 : -errno;
@@ -421,10 +421,10 @@ static int myfs_chmod(const char* path, mode_t mode) {
 
 #ifdef USING_LIBFUSE_V3
 static int myfs_chown(const char* path, uid_t uid, gid_t gid, struct fuse_file_info* fi) {
+    (void)fi;
 #else
 static int myfs_chown(const char* path, uid_t uid, gid_t gid) {
 #endif
-    (void)fi;
     char fullpath[PATH_MAX];
     get_full_path(fullpath, sizeof(fullpath), path);
     return (chown(fullpath, uid, gid) == 0) ? 0 : -errno;
@@ -442,8 +442,12 @@ static int myfs_rmdir(const char* path) {
     return (rmdir(fullpath) == 0) ? 0 : -errno;
 }
 
+#ifdef USING_LIBFUSE_V3
 static int myfs_utimens(const char* path, const struct timespec tv[2], struct fuse_file_info* fi) {
     (void)fi;
+#else
+static int myfs_utimens(const char* path, const struct timespec tv[2]) {
+#endif
     char fullpath[PATH_MAX];
     get_full_path(fullpath, sizeof(fullpath), path);
     int res = utimensat(0, fullpath, tv, AT_SYMLINK_NOFOLLOW);
